@@ -1,0 +1,71 @@
+name: Publish to PyPI
+
+# Publishes to PyPI via OIDC "trusted publishing" (no API token stored).
+# Triggered when a GitHub Release is published. `workflow_dispatch` is added
+# only for a manual first-run test.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build sdist and wheel
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Build distribution
+        run: uv build
+
+      - name: Upload distributions
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-package-distributions
+          path: dist/
+
+  publish-to-pypi:
+    name: Publish to PyPI
+    needs:
+      - build
+    runs-on: ubuntu-latest
+    # Dedicated publishing environment. PyPI's trusted publisher must reference
+    # the same name ("Environment name: pypi"). Harden it under repo
+    # Settings → Environments → pypi (e.g. required reviewers) so that commit
+    # access alone does not grant PyPI publishing rights.
+    environment: pypi
+    permissions:
+      # IMPORTANT: mandatory for OIDC trusted publishing
+      id-token: write
+
+    steps:
+      - name: Download distributions
+        uses: actions/download-artifact@v4
+        with:
+          name: python-package-distributions
+          path: dist/
+
+      # pypa/gh-action-pypi-publish performs OIDC trusted publishing when no
+      # username/password is provided. The GitHub repo + this workflow filename
+      # must be registered as a Trusted Publisher on PyPI (see below values).
+      #
+      # PyPI → Manage project → Publishing settings → "Add a new publisher:
+      #   GitHub":
+      #     Owner:          yousong
+      #     Repository:     mcp-call
+      #     Branch:         <leave empty>  # release runs use a tag ref, so a
+      #                                    # fixed branch here would mismatch
+      #     Tag name:       <leave empty>
+      #     Workflow name:  publish.yml
+      #     Environment:    pypi  # must equal the job's `environment:` above
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          # Do not create a GitHub release here; the trigger already is one.
+          print-hash: true

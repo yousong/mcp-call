@@ -1,0 +1,43 @@
+[project]
+name = "mcp-call"
+version = "0.1.1"
+description = "CLI for debugging deployed MCP servers: fetch tool specs, list tools, and call tools"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Yousong Zhou", email = "yszhou4tech@gmail.com" }
+]
+keywords = ["mcp", "model-context-protocol", "cli", "debug", "client"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Testing",
+    "Topic :: Utilities",
+    "Typing :: Typed",
+]
+dependencies = [
+    "mcp>=2.1,<3",
+]
+
+[project.urls]
+Homepage = "https://github.com/yousong/mcp-call"
+Repository = "https://github.com/yousong/mcp-call"
+Issues = "https://github.com/yousong/mcp-call/issues"
+
+[project.scripts]
+mcp-call = "mcp_call.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.12,<0.13"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
